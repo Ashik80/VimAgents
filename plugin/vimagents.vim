@@ -25,6 +25,9 @@ function! s:Open(tool, new) abort
       let l:found[l:index] = l:info.bufnr
     endif
   endfor
+  if !a:new && len(l:found) > 1 && executable('fzf')
+    return s:Pick(l:found)
+  endif
   if !a:new && has_key(l:found, 1)
     execute 'hide buffer' l:found[1]
     return
@@ -53,6 +56,35 @@ function! s:Open(tool, new) abort
     call term_start([a:tool], {'curwin': 1, 'term_name': l:name, 'exit_cb': function('s:Exited', [l:name])})
   endif
   let b:vimagents_name = l:name
+endfunction
+
+" Lists every agent in fzf and switches to the one picked. Esc keeps the current buffer.
+function! s:Pick(found) abort
+  let l:names = {}
+  for l:nr in values(a:found)
+    let l:names[getbufvar(l:nr, 'vimagents_name')] = l:nr
+  endfor
+  let l:list = tempname()
+  let l:out = tempname()
+  call writefile(sort(keys(l:names)), l:list)
+  let l:from = bufnr('%')
+  hide enew
+  let l:picker = bufnr('%')
+  let l:cmd = ['sh', '-c', 'fzf < ' . shellescape(l:list) . ' > ' . shellescape(l:out)]
+  let l:args = [l:names, l:from, l:picker, l:out, l:list]
+  if has('nvim')
+    call jobstart(l:cmd, {'term': v:true, 'on_exit': function('s:Picked', l:args)})
+  else
+    call term_start(l:cmd, {'curwin': 1, 'exit_cb': function('s:Picked', l:args)})
+  endif
+endfunction
+
+function! s:Picked(names, from, picker, out, list, ...) abort
+  let l:choice = filereadable(a:out) ? get(readfile(a:out), 0, '') : ''
+  execute 'bwipeout!' a:picker
+  call delete(a:out)
+  call delete(a:list)
+  execute 'hide buffer' get(a:names, l:choice, a:from)
 endfunction
 
 " Returns 1 for <base>, N for <base>-N, and 0 for anything else.

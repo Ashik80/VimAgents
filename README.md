@@ -19,6 +19,10 @@ Run Claude Code or Pi in a Vim/Neovim terminal.
 Agents are named `<project>-<tool>`, with `-2`, `-3`, ... for extra ones, where
 `<project>` is the current directory name.
 
+If more than one agent for a tool is running, `:Claude` or `:Pi` opens an `fzf`
+picker to choose one. Press Esc to stay where you are. Without `fzf`, it switches
+to the first agent.
+
 When an agent exits, its terminal buffer is closed automatically.
 
 ## Install
