@@ -90,10 +90,18 @@ endfunction
 
 function! s:Picked(names, from, picker, out, list, ...) abort
   let l:choice = filereadable(a:out) ? get(readfile(a:out), 0, '') : ''
-  execute 'bwipeout!' a:picker
   call delete(a:out)
   call delete(a:list)
-  execute 'hide buffer' get(a:names, l:choice, a:from)
+  " Leave the picker before wiping it: wiping the only buffer in a window closes
+  " the window, and with it the tab.
+  let l:target = get(a:names, l:choice, a:from)
+  if l:target != a:picker && bufexists(l:target)
+    execute 'hide buffer' l:target
+  endif
+  if bufnr('%') == a:picker
+    enew
+  endif
+  execute 'bwipeout!' a:picker
   call s:Insert()
 endfunction
 
