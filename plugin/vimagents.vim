@@ -1,5 +1,6 @@
 " :Claude and :Pi open the agent in the current window, named <project>-<tool>.
 " :ClaudeNew and :PiNew start another one, named <project>-<tool>-N.
+" :AgentList picks between all running agents.
 " When the agent exits, its terminal buffer is wiped.
 if exists('g:loaded_vimagents') || !(has('nvim') || has('terminal'))
   finish
@@ -10,6 +11,7 @@ command! -nargs=0 Claude call s:Open('claude', 0)
 command! -nargs=0 ClaudeNew call s:Open('claude', 1)
 command! -nargs=0 Pi call s:Open('pi', 0)
 command! -nargs=0 PiNew call s:Open('pi', 1)
+command! -nargs=0 AgentList call s:Pick()
 
 function! s:Open(tool, new) abort
   if !executable(a:tool)
@@ -25,9 +27,6 @@ function! s:Open(tool, new) abort
       let l:found[l:index] = l:info.bufnr
     endif
   endfor
-  if !a:new && len(l:found) > 1 && executable('fzf')
-    return s:Pick(l:found)
-  endif
   if !a:new && has_key(l:found, 1)
     execute 'hide buffer' l:found[1]
     return s:Insert()
@@ -66,12 +65,23 @@ function! s:Insert() abort
   endif
 endfunction
 
-" Lists every agent in fzf and switches to the one picked. Esc keeps the current buffer.
-function! s:Pick(found) abort
+" Lists every running agent in fzf and switches to the one picked. Esc keeps the current buffer.
+function! s:Pick() abort
+  if !executable('fzf')
+    echohl ErrorMsg | echomsg 'fzf is not in PATH' | echohl None
+    return
+  endif
   let l:names = {}
-  for l:nr in values(a:found)
-    let l:names[getbufvar(l:nr, 'vimagents_name')] = l:nr
+  for l:info in getbufinfo()
+    let l:name = getbufvar(l:info.bufnr, 'vimagents_name', '')
+    if l:name !=# ''
+      let l:names[l:name] = l:info.bufnr
+    endif
   endfor
+  if empty(l:names)
+    echomsg 'no agent is running'
+    return
+  endif
   let l:list = tempname()
   let l:out = tempname()
   call writefile(sort(keys(l:names)), l:list)
