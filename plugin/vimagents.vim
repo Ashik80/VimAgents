@@ -1,6 +1,6 @@
 " :Claude and :Pi open the agent in the current window, named <project>-<tool>.
 " :ClaudeNew and :PiNew start another one, named <project>-<tool>-N.
-" :AgentList picks between all running agents.
+" :AgentList picks between this project's running agents.
 " When the agent exits, its terminal buffer is wiped.
 if exists('g:loaded_vimagents') || !(has('nvim') || has('terminal'))
   finish
@@ -65,22 +65,24 @@ function! s:Insert() abort
   endif
 endfunction
 
-" Lists every running agent in fzf and switches to the one picked. Esc keeps the current buffer.
+" Lists this project's running agents in fzf and switches to the one picked. Esc keeps the current buffer.
 " Neovim shows the picker in a small floating window, Vim in a split below.
 function! s:Pick() abort
   if !executable('fzf')
     echohl ErrorMsg | echomsg 'fzf is not in PATH' | echohl None
     return
   endif
+  " Agents of this project only: <project>-<tool>, or <project>-<tool>-N.
+  let l:prefix = fnamemodify(getcwd(), ':t') . '-'
   let l:names = {}
   for l:info in getbufinfo()
     let l:name = getbufvar(l:info.bufnr, 'vimagents_name', '')
-    if l:name !=# ''
+    if strpart(l:name, 0, len(l:prefix)) ==# l:prefix
       let l:names[l:name] = l:info.bufnr
     endif
   endfor
   if empty(l:names)
-    echomsg 'no agent is running'
+    echomsg 'no agent is running for this project'
     return
   endif
   let l:list = tempname()

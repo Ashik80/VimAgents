@@ -15,13 +15,14 @@ Run Claude Code or Pi in a Vim/Neovim terminal.
 | `:ClaudeNew`| Start another Claude agent for this project               |
 | `:Pi`       | Open the Pi agent for this project, or reuse the running one     |
 | `:PiNew`    | Start another Pi agent for this project                   |
-| `:AgentList`| Pick between all running agents (`fzf`)                   |
+| `:AgentList`| Pick between this project's running agents (`fzf`)        |
 
 Agents are named `<project>-<tool>`, with `-2`, `-3`, ... for extra ones, where
 `<project>` is the current directory name.
 
-`:AgentList` opens an `fzf` picker listing every running agent, of any tool and
-any project. Press Esc to stay where you are.
+`:AgentList` opens an `fzf` picker listing the running agents of the current
+project (Claude and Pi, including their `-2`, `-3`, ... extras). Agents started
+from other projects are left out. Press Esc to stay where you are.
 
 When an agent exits, its terminal buffer is closed automatically.
 
