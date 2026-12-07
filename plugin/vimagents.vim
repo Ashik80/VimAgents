@@ -1,17 +1,15 @@
-" :Claude and :Pi open the agent in the current window, named <project>-<tool>.
-" :ClaudeNew and :PiNew start another one, named <project>-<tool>-N.
-" :AgentList picks between this project's running agents.
+" :VimAgent <tool> opens the agent in the current window, named <project>-<tool>.
+" :VimAgentNew <tool> starts another one, named <project>-<tool>-N.
+" :VimAgentList picks between this project's running agents.
 " When the agent exits, its terminal buffer is wiped.
 if exists('g:loaded_vimagents') || !(has('nvim') || has('terminal'))
   finish
 endif
 let g:loaded_vimagents = 1
 
-command! -nargs=0 Claude call s:Open('claude', 0)
-command! -nargs=0 ClaudeNew call s:Open('claude', 1)
-command! -nargs=0 Pi call s:Open('pi', 0)
-command! -nargs=0 PiNew call s:Open('pi', 1)
-command! -nargs=0 AgentList call s:Pick()
+command! -nargs=1 VimAgent call s:Open(<q-args>, 0)
+command! -nargs=1 VimAgentNew call s:Open(<q-args>, 1)
+command! -nargs=0 VimAgentList call s:Pick()
 
 function! s:Open(tool, new) abort
   if !executable(a:tool)
